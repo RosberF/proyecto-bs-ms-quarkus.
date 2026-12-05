@@ -1,4 +1,4 @@
-name: Quarkus CI - Quality Pipeline
+name: Quarkus CI - Sequential Quality Pipeline
 
 on:
   push:
@@ -13,7 +13,6 @@ on:
 
 permissions:
   contents: read
-  security-events: write
 
 concurrency:
   group: quarkus-ci-${{ github.ref }}
@@ -21,7 +20,7 @@ concurrency:
 
 jobs:
   tests:
-    name: 1 - Build and automated tests
+    name: "1 - Build and automated tests"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -50,8 +49,9 @@ jobs:
           retention-days: 14
 
   code-quality:
-    name: 2 - Static code quality (SonarQube-style report)
+    name: "2 - Static code quality (Checkstyle)"
     runs-on: ubuntu-latest
+    needs: tests
     timeout-minutes: 15
     steps:
       - name: Checkout source code
@@ -79,8 +79,9 @@ jobs:
           retention-days: 14
 
   dependency-security:
-    name: 3 - Dependency and filesystem vulnerability scan
+    name: "3 - Dependency and filesystem security scan"
     runs-on: ubuntu-latest
+    needs: code-quality
     timeout-minutes: 15
     steps:
       - name: Checkout source code
@@ -98,12 +99,9 @@ jobs:
           exit-code: "1"
 
   package:
-    name: 4 - Package application and build Docker image
+    name: "4 - Package application and build Docker image"
     runs-on: ubuntu-latest
-    needs:
-      - tests
-      - code-quality
-      - dependency-security
+    needs: dependency-security
     timeout-minutes: 20
     steps:
       - name: Checkout source code
@@ -117,10 +115,10 @@ jobs:
           cache: maven
 
       - name: Package Quarkus application
-        run: mvn -B -ntp package -DskipTests
+        run: mvn -B -ntp clean package -DskipTests
 
       - name: Build Docker image (validation only)
         run: docker build -t bs-ms-quarkus:${{ github.sha }} .
 
       - name: Confirm pipeline completion
-        run: echo "All quality gates passed. Docker image built locally on the GitHub runner."
+        run: echo "All sequential quality gates passed. Docker image built on the GitHub runner."
