@@ -96,7 +96,6 @@ jobs:
           ignore-unfixed: true
           format: table
           exit-code: "1"
-          trivyignores: .trivyignore
 
   package:
     name: 4 - Package application and build Docker image
