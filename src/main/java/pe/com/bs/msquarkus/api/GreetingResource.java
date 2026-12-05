@@ -8,9 +8,9 @@ import jakarta.ws.rs.core.MediaType;
 @Path("/api/v1/hello")
 @Produces(MediaType.APPLICATION_JSON)
 public class GreetingResource {
-
     @GET
     public GreetingResponse hello() {
+        String palabra;
         return new GreetingResponse("Hola, Quarkus está funcionando", "bs-ms-quarkus");
     }
 
