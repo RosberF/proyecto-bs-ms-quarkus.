@@ -2,14 +2,17 @@ FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 COPY pom.xml .
 COPY src ./src
-RUN mvn -B package -DskipTests
+
+# Build the Quarkus fast-jar layout and fail early if it was not generated.
+RUN mvn -B -ntp clean package -DskipTests \
+    && test -f target/quarkus-app/quarkus-run.jar \
+    && echo "Quarkus fast-jar package generated successfully."
 
 FROM eclipse-temurin:21-jre
 WORKDIR /work
-COPY --from=build /workspace/target/quarkus-app/lib/ ./lib/
-COPY --from=build /workspace/target/quarkus-app/*.jar ./
-COPY --from=build /workspace/target/quarkus-app/app/ ./app/
-COPY --from=build /workspace/target/quarkus-app/quarkus/ ./quarkus/
+
+# Copy the complete fast-jar layout to preserve all runtime directories.
+COPY --from=build /workspace/target/quarkus-app/ ./
 
 # Run the application with an unprivileged user.
 RUN groupadd --system quarkus \
