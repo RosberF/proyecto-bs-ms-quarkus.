@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: BS MS Quarkus
+  version: 1.0.0
+  description: Contrato inicial del microservicio de ejemplo.
+servers:
+  - url: /
+paths:
+  /api/v1/hello:
+    get:
+      tags:
+        - Greeting
+      summary: Verifica que el microservicio esté operativo
+      operationId: getGreeting
+      responses:
+        "200":
+          description: Respuesta exitosa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GreetingResponse"
+components:
+  schemas:
+    GreetingResponse:
+      type: object
+      required:
+        - message
+        - service
+      properties:
+        message:
+          type: string
+          example: Hola, Quarkus está funcionando
+        service:
+          type: string
+          example: bs-ms-quarkus
